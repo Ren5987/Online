@@ -156,3 +156,38 @@ if(hs&&!reduce){
   hs.querySelectorAll('img').forEach(s=>s.addEventListener('click',()=>
     s.animate([{transform:'rotate(0)'},{transform:'rotate(360deg) scale(1.2)'},{transform:'rotate(360deg)'}],{duration:700,easing:'ease-in-out'})));
 }
+
+
+/* ---- Drag stickers (touch screens only) ---- */
+(()=>{
+  const area=document.querySelector('#intro');
+  document.querySelectorAll('.hero-stickers img').forEach(s=>{
+    let sx,sy,ox=0,oy=0,minX,maxX,minY,maxY,moved=false;
+    s.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='touch')return;          // mouse and pen never drag
+      s.setPointerCapture(e.pointerId);
+      sx=e.clientX;sy=e.clientY;moved=false;
+      const a=area.getBoundingClientRect(),r=s.getBoundingClientRect();
+      minX=a.left-r.left;maxX=a.right-r.right;
+      minY=a.top-r.top;maxY=a.bottom-r.bottom;
+      s.classList.add('dragging');
+    });
+    s.addEventListener('pointermove',e=>{
+      if(!s.classList.contains('dragging'))return;
+      let dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.abs(dx)+Math.abs(dy)<=6)return;
+      moved=true;
+      dx=Math.min(maxX,Math.max(minX,dx));dy=Math.min(maxY,Math.max(minY,dy));
+      s.style.transform=`translate(${ox+dx}px,${oy+dy}px)`;
+      s._dx=ox+dx;s._dy=oy+dy;
+    });
+    const end=()=>{
+      if(!s.classList.contains('dragging'))return;
+      s.classList.remove('dragging');
+      ox=s._dx??ox;oy=s._dy??oy;
+    };
+    s.addEventListener('pointerup',end);
+    s.addEventListener('pointercancel',end);
+    s.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
+  });
+})();
