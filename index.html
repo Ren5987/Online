@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rajesh Basnet Portfolio</title>
+<meta name="description" content="Portfolio of an AI/ML engineer: projects, skills and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Pacifico&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/R logo.png">
+</head>
+<body>
+
+<!-- ===== GREETING (shows on every open / refresh) ===== -->
+<div id="greeter" role="dialog" aria-label="Welcome">
+  <div class="greet-box">
+    <div class="bubble"><span id="greetText"></span><i class="caret"></i></div>
+    <div class="greet-figure">
+      <!-- Put YOUR greeting image at assets/shinchan.png (transparent PNG works best) -->
+      <img src="assets/shinchan.png" alt="Waving greeter" id="greetImg">
+      <div class="wave-fallback" id="greetFallback">👋</div>
+    </div>
+    <button class="btn" id="enterBtn">Enter portfolio</button>
+  </div>
+</div>
+
+<div id="progress"></div>
+<div id="toast" role="status"></div>
+<div id="cursor"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+
+<header id="top">
+  <a href="#intro" class="logo">Portfolio</a>
+  <nav id="nav" aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#journey">Journey</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="actions">
+    <!-- Put your resume at assets/resume.pdf (or change this link to a Drive URL) -->
+    <a class="resume" id="resumeBtn" href="assets/resume.pdf" download="Rajesh_Basnet_Resume.pdf"><span>Resume</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+  </div>
+</header>
+
+<main>
+<!-- ===== INTRO ===== -->
+<section id="intro">
+  <p class="hello">Hi, I'm</p>
+  <h1 class="glitch" data-text="Rajesh Basnet">Rajesh Basnet</h1>
+  <p class="role">I build <span id="typed"></span><i class="caret"></i></p>
+  <p class="lead">Bachelor of Engineering student at Kantipur Engineering College, building fraud detectors, vision models and RAG assistants.</p>
+  <div class="cta">
+    <a class="btn" href="#projects">See my projects</a>
+    <a class="btn ghost" href="#contact">Get in touch</a>
+  </div>
+
+  <div class="hero-stickers" aria-hidden="true">
+  <img src="assets/shinchan_stydying.jpg" alt="" style="--x:20%;--y:20%;--s:450px;--r:-6deg;--d:0s">
+</div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <h2 class="reveal">About me</h2>
+  <div class="about-grid">
+    <p class="reveal">I'm Rajesh Basnet, a Bachelor of Engineering student at Kantipur Engineering College with a deep interest in AI and machine learning. I like turning data into working systems, from catching credit card fraud with LightGBM and neural networks, to reading handwritten digits with CNNs, to building a RAG assistant that helps me search research papers. I care about understanding why a model works, not just getting it to run. I'm looking to grow as an AI/ML engineer and build things people can actually use.</p>
+    <div class="stats reveal">
+      <div class="stat"><b data-count="3">0</b><span>Projects built</span></div>
+      <div class="stat"><b data-count="3">0</b><span>Areas: ML, Deep Learning, GenAI</span></div>
+      <div class="stat"><b data-count="1">0</b><span>Bachelor in Computer Engineering</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SKILLS ===== -->
+<section id="skills">
+  <h2 class="reveal">Skills</h2>
+  <div class="skill-grid">
+    <article class="card spot reveal" style="--c:#22d3ee">
+      <h3>Machine Learning</h3>
+      <ul>
+        <li data-level="85"><em>LightGBM and gradient boosting</em></li>
+        <li data-level="85"><em>Scikit-learn</em></li>
+        <li data-level="78"><em>Imbalanced data and evaluation metrics</em></li>
+        <li data-level="80"><em>Feature engineering</em></li>
+      </ul>
+    </article>
+    <article class="card spot reveal" style="--c:#a78bfa">
+      <h3>Deep Learning</h3>
+      <ul>
+        <li data-level="82"><em>Convolutional neural networks (CNN)</em></li>
+        <li data-level="82"><em>Multilayer perceptrons (MLP)</em></li>
+        <li data-level="80"><em>Image classification</em></li>
+      </ul>
+    </article>
+    <article class="card spot reveal" style="--c:#ff6b8b">
+      <h3>GenAI</h3>
+      <ul>
+        <li data-level="80"><em>Retrieval-augmented generation (RAG)</em></li>
+        <li data-level="75"><em>Embeddings and vector search</em></li>
+        <li data-level="75"><em>LLM prompting</em></li>
+      </ul>
+    </article>
+    <article class="card spot reveal" style="--c:#fbbf24">
+      <h3>Data and Tools</h3>
+      <ul>
+        <li data-level="90"><em>Python,C++,C</em></li>
+        <li data-level="85"><em>Pandas, NumPy, Matplotlib</em></li>
+        <li data-level="72"><em>Git and GitHub</em></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- ===== PROJECTS (3D revolving) ===== -->
+<section id="projects">
+  <h2 class="reveal">Projects</h2>
+  <p class="hint reveal">Drag to spin. Hover to pause. Use the arrows to step through.</p>
+  <div class="scene" id="scene">
+    <div class="ring" id="ring">
+      <!-- Add your real GitHub links in the href of each card -->
+      <article class="proj" style="--c:#22d3ee">
+        <div class="thumb">💳</div>
+        <h3>Credit Card Fraud Detection</h3>
+        <p>Flags fraudulent transactions in highly imbalanced data by comparing a LightGBM model with an MLP neural network.</p>
+        <div class="tags"><span>LightGBM</span><span>MLP</span><span>Imbalanced data</span></div>
+        <div class="links"><a href="https://github.com/Ren5987/Credit-card-fraud-detection-using-MLP-and-lightGBM" target="_blank" rel="noopener">GitHub</a><a href="https://credit-card-fraud-detection-using-m-kohl.vercel.app/" target="_blank" rel="noopener">Demo</a></div>
+      </article>
+      <article class="proj" style="--c:#a78bfa">
+        <div class="thumb">✍️</div>
+        <h3>Handwritten Digit Recognition</h3>
+        <p>A convolutional neural network that reads handwritten digits from images and classifies them from 0 to 9.</p>
+        <div class="tags"><span>CNN</span><span>Deep Learning</span><span>Computer Vision</span></div>
+        <div class="links"><a href="https://github.com/Ren5987/Handwritten-digit-recognition-using-CNN" target="_blank" rel="noopener">GitHub</a><a href="#" target="_blank" rel="noopener">Demo</a></div>
+      </article>
+      <article class="proj" style="--c:#ff6b8b">
+        <div class="thumb">📚</div>
+        <h3>Research Paper Assistant</h3>
+        <p>Ask questions about research papers. A RAG pipeline retrieves the relevant passages and an LLM answers from them.</p>
+        <div class="tags"><span>RAG</span><span>LLM</span><span>Vector search</span></div>
+        <div class="links"><a href="https://github.com/Ren5987/Research-paper-assistant" target="_blank" rel="noopener">GitHub</a><a href="#" target="_blank" rel="noopener">Demo</a></div>
+      </article>
+    </div>
+  </div>
+  <div class="ctrl"><button class="btn ghost" id="prev" aria-label="Previous project">‹</button><button class="btn ghost" id="next" aria-label="Next project">›</button></div>
+</section>
+
+<!-- ===== JOURNEY ===== -->
+<section id="journey">
+  <h2 class="reveal">Journey</h2>
+  <ol class="timeline">
+    <li class="reveal"><time>2026</time><h3>Role / Course title</h3><p>Where, and what you did or learned.</p></li>
+    <li class="reveal"><time>2025</time><h3>Role / Course title</h3><p>Where, and what you did or learned.</p></li>
+    <li class="reveal"><time>2024</time><h3>Started ML</h3><p>Where it began.</p></li>
+  </ol>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <h2 class="reveal">Let's talk</h2>
+  <p class="hint reveal">Have a model to build or a team to join? Send a message or reach me directly.</p>
+  <div class="contact-wrap">
+    <div class="contact-cards">
+      <a class="card spot c-link reveal" style="--c:#ff6b8b" href="mailto:basnetrjes@gmail.com"><h3>Email</h3><p>Click Me</p></a>
+      <a class="card spot c-link reveal" style="--c:#34d399" href="https://wa.me/9779810166759" target="_blank" rel="noopener"><h3>WhatsApp</h3><p>Click Me</p></a>
+      <a class="card spot c-link reveal" style="--c:#22d3ee" href="https://github.com/Ren5987" target="_blank" rel="noopener"><h3>GitHub</h3><p>Click Me</p></a>
+      <a class="card spot c-link reveal" style="--c:#a78bfa" href="#" target="_blank" rel="noopener"><h3>LinkedIn</h3><p>___</p></a>
+    </div>
+    <form class="mail card reveal" id="mailForm" style="--c:#22d3ee">
+      <h3>Send a message</h3>
+      <div class="row">
+        <label>Name<input id="fName" placeholder="Your name" required></label>
+        <label>Email<input id="fEmail" type="email" placeholder="you@example.com" required></label>
+      </div>
+      <label>Message<textarea id="fMsg" rows="6" placeholder="How can I help?" required></textarea></label>
+      <button class="btn" type="submit">Send message</button>
+      <p class="note">This opens your email app with the message ready to send.</p>
+    </form>
+  </div>
+  <a href="#intro" class="scroll up" aria-label="Back to top"><i></i></a>
+</section>
+</main>
+
+<footer>© <span id="yr"></span> Rajesh Basnet · AI/ML Engineer</footer>
+
+<!-- Stickers on the right side: add or remove <img> lines as you like -->
+<aside class="stickers" aria-label="Stickers">
+  <img src="assets/stickers/sticker1.png" alt="" style="--d:0s">
+  <img src="assets/stickers/sticker2.png" alt="" style="--d:.6s">
+  <img src="assets/stickers/sticker3.png" alt="" style="--d:1.2s">
+  <img src="assets/stickers/sticker4.png" alt="" style="--d:1.8s">
+</aside>
+
+<script src="script.js"></script>
+</body>
+</html>
