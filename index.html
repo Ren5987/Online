@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Pacifico&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="assets/R logo.png">
+<link rel="icon" href="assets/logo.png">
 </head>
 <body>
 
@@ -169,24 +169,24 @@
       <a class="card spot c-link reveal" style="--c:#ff6b8b" href="mailto:basnetrjes@gmail.com"><h3>Email</h3><p>Click Me</p></a>
       <a class="card spot c-link reveal" style="--c:#34d399" href="https://wa.me/9779810166759" target="_blank" rel="noopener"><h3>WhatsApp</h3><p>Click Me</p></a>
       <a class="card spot c-link reveal" style="--c:#22d3ee" href="https://github.com/Ren5987" target="_blank" rel="noopener"><h3>GitHub</h3><p>Click Me</p></a>
-      <a class="card spot c-link reveal" style="--c:#a78bfa" href="#" target="_blank" rel="noopener"><h3>LinkedIn</h3><p>___</p></a>
+      <!-- <a class="card spot c-link reveal" style="--c:#a78bfa" href="#" target="_blank" rel="noopener"><h3>LinkedIn</h3><p>___</p></a> -->
     </div>
     <form class="mail card reveal" id="mailForm" style="--c:#22d3ee">
-      <h3>Send a message</h3>
+      <h3>Send a message directly</h3>
       <div class="row">
-        <label>Name<input id="fName" placeholder="Your name" required></label>
-        <label>Email<input id="fEmail" type="email" placeholder="you@example.com" required></label>
+        <label>Name<input id="fName" name="name" type="text" placeholder="Your name" autocomplete="name" required></label>
+        <label>Email<input id="fEmail" name="email" type="email" placeholder="eg: you@gmail.com" autocomplete="email" required></label>
       </div>
-      <label>Message<textarea id="fMsg" rows="6" placeholder="How can I help?" required></textarea></label>
-      <button class="btn" type="submit">Send message</button>
-      <p class="note">This opens your email app with the message ready to send.</p>
+      <label>Message<textarea id="fMsg" name="message" rows="6" placeholder="How can I help?" required></textarea></label>
+      <button class="btn" id="sendMessageBtn" type="submit">Send message</button>
+      <p class="note" id="formStatus" role="status" aria-live="polite">Your message will be sent directly from here.</p>
     </form>
   </div>
   <a href="#intro" class="scroll up" aria-label="Back to top"><i></i></a>
 </section>
 </main>
 
-<footer>© <span id="yr"></span> Rajesh Basnet · AI/ML Engineer</footer>
+<footer>© <span id="yr"></span> Rajesh Basnet </footer>
 
 <!-- Stickers on the right side: add or remove <img> lines as you like -->
 <aside class="stickers" aria-label="Stickers">

@@ -138,13 +138,56 @@ document.addEventListener('pointerover',e=>{
   btn.addEventListener('click',e=>{if(missing){e.preventDefault();toast('Resume not found. Add it as assets/resume.pdf')}});
 })();
 
-/* ---- Contact form -> opens email app ---- */
-$('#mailForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const n=$('#fName').value,em=$('#fEmail').value,m=$('#fMsg').value;
-  const body=encodeURIComponent(`${m}\n\n— ${n} (${em})`);
-  location.href=`mailto:basnetrjes@gmail.com?subject=${encodeURIComponent('Portfolio message from '+n)}&body=${body}`;
-});
+/* ---- Contact form -> sends directly through Formspree ---- */
+const mailForm = $('#mailForm');
+if (mailForm) {
+  const formStatus = $('#formStatus');
+  const sendMessageBtn = $('#sendMessageBtn');
+
+  mailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Replace this URL with the endpoint supplied by your Formspree account.
+    const formspreeEndpoint = 'https://formspree.io/f/meakepkn';
+
+    if (formspreeEndpoint.includes('YOUR_FORM_ID')) {
+      formStatus.textContent = 'Contact form setup needed: add your Formspree form ID in script.js.';
+      return;
+    }
+
+    const originalButtonText = sendMessageBtn.textContent;
+    sendMessageBtn.disabled = true;
+    sendMessageBtn.textContent = 'Sending...';
+    formStatus.textContent = 'Sending your message...';
+
+    try {
+      const response = await fetch(formspreeEndpoint, {
+        method: 'POST',
+        body: new FormData(mailForm),
+        headers: { Accept: 'application/json' }
+      });
+
+      if (response.ok) {
+        mailForm.reset();
+        formStatus.textContent = 'Thank you! Your message has been sent successfully.';
+      } else {
+        let errorMessage = 'Sorry, your message could not be sent. Please try again.';
+        try {
+          const result = await response.json();
+          if (result.errors?.length) {
+            errorMessage = result.errors.map(error => error.message).join(' ');
+          }
+        } catch (_) {}
+        formStatus.textContent = errorMessage;
+      }
+    } catch (error) {
+      formStatus.textContent = 'Network error. Please check your connection and try again.';
+    } finally {
+      sendMessageBtn.disabled = false;
+      sendMessageBtn.textContent = originalButtonText;
+    }
+  });
+}
 $('#yr').textContent=new Date().getFullYear();
 
 const hs=document.querySelector('.hero-stickers'),intro=document.querySelector('#intro');
