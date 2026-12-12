@@ -37,7 +37,7 @@ nav a:hover{color:var(--ink);text-shadow:0 0 12px var(--a)}nav a:hover::after{wi
     height: 50px;
     object-fit: contain;
     display: block;
-    transform: scale(1.9);
+    transform: scale(1.6);
     transform-origin: left center;
 }
 
