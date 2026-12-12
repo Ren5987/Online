@@ -33,12 +33,12 @@ nav a:hover{color:var(--ink);text-shadow:0 0 12px var(--a)}nav a:hover::after{wi
 }
 
 .logo img {
-    width: 50px;
-    height: 50px;
+    width: 65px;
+    height: 65px;
     object-fit: contain;
     display: block;
-    transform: scale(1.6);
-    transform-origin: left center;
+    transform: scale(1.25);
+    transform-origin: center;
 }
 
 /* buttons */
