@@ -4,7 +4,7 @@ window.AskRB = window.AskRB || {};
 AskRB.config = {
   isLocal: ['localhost', '127.0.0.1', ''].includes(location.hostname),
   LOCAL_API: 'http://127.0.0.1:8000/chat',
-  LIVE_API: 'https://YOUR-BACKEND-URL.onrender.com/chat',   // <- change after deploying
+  LIVE_API: 'https://rajesh-portfolio-ai.onrender.com/chat',   // put your link after deploying
   title: "Ask Rajesh's AI",
   subtitle: 'Answers from his portfolio and projects',
   welcome: "Hi, I'm Rajesh's assistant",
