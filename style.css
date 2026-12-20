@@ -234,3 +234,26 @@ footer{padding:2rem;text-align:center;color:var(--mute);border-top:1px solid rgb
 /* Contact form sending state and feedback */
 .mail .btn:disabled{opacity:.7;cursor:wait;transform:none;box-shadow:none}
 .mail #formStatus{min-height:1.4em}
+
+  /* nothing inside the page may widen it on phones */
+main{overflow-x:hidden;overflow-x:clip}
+
+@media(max-width:900px){
+  .hero-stickers img{
+    left:0;
+    top:0;
+    width:min(calc(var(--s,250px)*.38),100%);
+    max-width:100%;
+  }
+}
+
+/* Touch screens: no sticky hover, and a swipe on the picture scrolls the page */
+@media(hover:none){
+  .hero-stickers img:hover{
+    scale:1;
+    animation-play-state:running,running,running,running;
+  }
+}
+@media(max-width:900px) and (pointer:coarse){
+  .hero-stickers img{touch-action:auto;cursor:pointer}
+}

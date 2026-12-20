@@ -192,12 +192,30 @@ $('#yr').textContent=new Date().getFullYear();
 
 const hs=document.querySelector('.hero-stickers'),intro=document.querySelector('#intro');
 if(hs&&!reduce){
+  const mouseOnly=matchMedia('(hover:hover) and (pointer:fine)');
+  const phone=matchMedia('(max-width:900px)');
+
+  /* Parallax follows the mouse only. Finger movement on a phone would nudge the layout. */
   intro.addEventListener('pointermove',e=>{
+    if(!mouseOnly.matches)return;
     hs.style.setProperty('--mx',((e.clientX/innerWidth)-.5)*-30+'px');
     hs.style.setProperty('--my',((e.clientY/innerHeight)-.5)*-30+'px');
   });
-  hs.querySelectorAll('img').forEach(s=>s.addEventListener('click',()=>
-    s.animate([{transform:'rotate(0)'},{transform:'rotate(360deg) scale(1.2)'},{transform:'rotate(360deg)'}],{duration:700,easing:'ease-in-out'})));
+
+  hs.querySelectorAll('img').forEach(s=>s.addEventListener('click',()=>{
+    if(s.dataset.busy)return;              // ignore taps while it is still animating
+    s.dataset.busy='1';
+    const done=()=>{delete s.dataset.busy};
+
+    /* Phones: a gentle pop, no spinning. Desktop: the full spin. */
+    const frames=phone.matches
+      ? [{scale:1},{scale:1.12},{scale:.96},{scale:1}]
+      : [{rotate:'0deg',scale:1},{rotate:'360deg',scale:1.2},{rotate:'360deg',scale:1}];
+
+    const anim=s.animate(frames,{duration:phone.matches?450:700,easing:'ease-in-out'});
+    anim.onfinish=done;
+    anim.oncancel=done;
+  }));
 }
 
 
