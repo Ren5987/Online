@@ -17,7 +17,25 @@ window.AskRB = window.AskRB || {};
   AskRB.render = function render(el, text) {
     el.textContent = '';
     let ul = null;
-    String(text).split('\n').forEach((line) => {
+        String(text).split('\n').forEach((line) => {
+      const src = line.match(/^\s*\*\*Sources:\*\*\s*(.+)$/i);
+      if (src) {
+        ul = null;
+        const box = document.createElement('div');
+        box.className = 'rb-src';
+        const label = document.createElement('span');
+        label.className = 'rb-src-label';
+        label.textContent = 'Sources';
+        box.appendChild(label);
+        src[1].split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => {
+          const c = document.createElement('span');
+          c.className = 'rb-chip';
+          c.textContent = s;
+          box.appendChild(c);
+        });
+        el.appendChild(box);
+        return;
+      }
       const m = line.match(/^\s*[-*•]\s+(.*)/);
       if (m) {
         if (!ul) { ul = document.createElement('ul'); el.appendChild(ul); }

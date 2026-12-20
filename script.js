@@ -122,6 +122,7 @@ document.addEventListener('pointerover',e=>{
 /* ---- Mobile menu ---- */
 (()=>{
   const b=$('#burger'),nav=$('#nav');
+  if(!b||!nav)return; // no #burger button in the HTML, so skip instead of crashing the whole script
   const set=o=>{nav.classList.toggle('open',o);b.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')};
   b.onclick=()=>set(!nav.classList.contains('open'));
   $$('a',nav).forEach(a=>a.addEventListener('click',()=>set(false)));
@@ -129,14 +130,50 @@ document.addEventListener('pointerover',e=>{
   addEventListener('keydown',e=>e.key==='Escape'&&set(false));
 })();
 
-/* ---- Resume button: warn if the file has not been added yet ---- */
+
+/* ---- Dark / Light Mode Toggle ---- */
 (()=>{
-  const btn=$('#resumeBtn'),t=$('#toast');let missing=false;
-  const toast=m=>{t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500)};
-  if(location.protocol.startsWith('http'))
-    fetch(btn.getAttribute('href'),{method:'HEAD'}).then(r=>{missing=!r.ok}).catch(()=>{missing=true});
-  btn.addEventListener('click',e=>{if(missing){e.preventDefault();toast('Resume not found. Add it as assets/resume.pdf')}});
+  const btn = $('#themeToggle');
+  const icon = $('#themeIcon');
+  const text = $('#themeText');
+
+  if (!btn) return;
+
+  // localStorage can throw (private mode / blocked storage), so guard it
+  const store = {
+    get(){ try { return localStorage.getItem('portfolio-theme'); } catch (_) { return null; } },
+    set(v){ try { localStorage.setItem('portfolio-theme', v); } catch (_) {} }
+  };
+
+  let timer;
+  const setTheme = (theme, animate) => {
+    const isLight = theme === 'light';
+
+    // fade colours only during the switch so other transitions stay intact
+    if (animate && !reduce) {
+      document.body.classList.add('theme-anim');
+      clearTimeout(timer);
+      timer = setTimeout(() => document.body.classList.remove('theme-anim'), 450);
+    }
+
+    document.body.classList.toggle('light-mode', isLight);
+
+    icon.textContent = isLight ? '🌙' : '☀️';
+    text.textContent = isLight ? 'Dark' : 'Light';
+    btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    btn.setAttribute('aria-pressed', String(isLight));
+
+    store.set(theme);
+  };
+
+  // Apply saved theme (default: dark)
+  setTheme(store.get() === 'light' ? 'light' : 'dark', false);
+
+  btn.addEventListener('click', () => {
+    setTheme(document.body.classList.contains('light-mode') ? 'dark' : 'light', true);
+  });
 })();
+
 
 /* ---- Contact form -> sends directly through Formspree ---- */
 const mailForm = $('#mailForm');

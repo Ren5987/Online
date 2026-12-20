@@ -10,20 +10,39 @@
     spark: svg('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'),
     close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     reset: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
-    send:  svg('<path d="M12 19V5M5 12l7-7 7 7"/>', 20, 'stroke-width="2.4"')
+    send: svg('<path d="M12 19V5M5 12l7-7 7 7"/>', 20, 'stroke-width="2.4"')
   };
-  
+
+
+  const FACE = `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+    <line x1="32" y1="9" x2="32" y2="4" stroke="#1b1b2f" stroke-width="2.5" stroke-linecap="round"/>
+    <circle class="rb-ant" cx="32" cy="3.5" r="3" fill="#34d399"/>
+    <rect x="4" y="30" width="7" height="15" rx="3.5" fill="#1b1b2f"/>
+    <rect x="53" y="30" width="7" height="15" rx="3.5" fill="#1b1b2f"/>
+    <circle cx="32" cy="36" r="23" fill="#ffdcb8"/>
+    <path d="M9 33c0-15 10-22 23-22s23 7 23 22c-5-6-12-9-23-9S14 27 9 33z" fill="#1b1b2f"/>
+    <g class="rb-eyes">
+      <ellipse cx="23" cy="38" rx="3" ry="4" fill="#1b1b2f"/>
+      <ellipse cx="41" cy="38" rx="3" ry="4" fill="#1b1b2f"/>
+    </g>
+    <circle cx="17" cy="46" r="3.5" fill="#ff8fa3" opacity=".6"/>
+    <circle cx="47" cy="46" r="3.5" fill="#ff8fa3" opacity=".6"/>
+    <path d="M25 48c3 4 11 4 14 0" stroke="#1b1b2f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </svg>`;
+
+
   /* ---------- markup (static text only, so innerHTML is safe here) ---------- */
   const root = document.createElement('div');
   root.id = 'rb-root';
   root.innerHTML = `
-    <button id="rb-launch" aria-label="Open AI assistant" aria-expanded="false" aria-controls="rb-panel">
-      <span class="rb-spark">${I.spark}</span><span class="rb-label">Ask AI</span>
+        <button id="rb-launch" aria-label="Know about Rajesh here. Open AI assistant" aria-expanded="false" aria-controls="rb-panel">
+      <span class="rb-say">Know about Rajesh here <span class="rb-wave">👋</span></span>
+      <span class="rb-me">${FACE}</span>
     </button>
 
     <div id="rb-panel" role="dialog" aria-label="AI assistant">
       <div class="rb-head">
-        <div class="rb-logo">${I.spark}</div>
+        <div class="rb-logo">${FACE}<span class="rb-on"></span></div>
         <div class="rb-heads">
           <div class="rb-title"></div>
           <div class="rb-sub"></div>
@@ -34,7 +53,7 @@
 
       <div id="rb-scroll" aria-live="polite">
         <div class="rb-welcome" id="rb-welcome">
-          <div class="rb-big">${I.spark.replace('width="18" height="18"', 'width="28" height="28"')}</div>
+          <div class="rb-big">${FACE}</div>
           <div class="rb-h"></div>
           <p></p>
           <div class="rb-grid" id="rb-grid"></div>
@@ -44,10 +63,10 @@
 
       <div class="rb-foot">
         <form id="rb-form" autocomplete="off">
-          <textarea id="rb-input" rows="1" placeholder="Ask anything about Rajesh..."></textarea>
+          <textarea id="rb-input" rows="1" placeholder="Ask about Rajesh or anything in tech..."></textarea>
           <button id="rb-send" type="submit" aria-label="Send message" disabled>${I.send}</button>
         </form>
-        <p class="rb-hint">AI-generated answers can contain mistakes.</p>
+        <p class="rb-hint">Tech answers show their sources.</p>
       </div>
     </div>`;
   document.body.appendChild(root);
@@ -65,14 +84,24 @@
   $('.rb-welcome p').textContent = C.intro;
   input.maxLength = C.maxLength;
 
+  let lastKind = '';
   C.suggestions.forEach((s) => {
+    if (s.kind !== lastKind) {
+      lastKind = s.kind;
+      const gl = document.createElement('div');
+      gl.className = 'rb-gl rb-gl-' + s.kind;
+      gl.textContent = (C.groupLabels && C.groupLabels[s.kind]) || '';
+      grid.appendChild(gl);
+    }
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'rb-card';
-    const ico = document.createElement('div'); ico.className = 'rb-ico'; ico.textContent = s.icon;
-    const t = document.createElement('b'); t.textContent = s.title;
-    const q = document.createElement('span'); q.textContent = s.q;
-    b.append(ico, t, q);
+    b.className = 'rb-pill';
+    const ico = document.createElement('span');
+    ico.className = 'rb-pi';
+    ico.textContent = s.icon;
+    const t = document.createElement('span');
+    t.textContent = s.label;
+    b.append(ico, t);
     b.onclick = () => ask(s.q);
     grid.appendChild(b);
   });
@@ -85,7 +114,7 @@
   function fit() {
     if (mq.matches && panel.classList.contains('rb-open')) {
       const r = vv ? { l: vv.offsetLeft, t: vv.offsetTop, w: vv.width, h: vv.height }
-                   : { l: 0, t: 0, w: innerWidth, h: innerHeight };
+        : { l: 0, t: 0, w: innerWidth, h: innerHeight };
       panel.style.left = r.l + 'px';
       panel.style.top = r.t + 'px';
       panel.style.width = r.w + 'px';
@@ -133,7 +162,7 @@
     m.className = 'rb-m bot';
     const av = document.createElement('div');
     av.className = 'rb-av';
-    av.innerHTML = I.spark.replace('width="18" height="18"', 'width="15" height="15"');
+    av.innerHTML = FACE;
     const body = document.createElement('div');
     body.className = 'rb-body';
     m.append(av, body);
