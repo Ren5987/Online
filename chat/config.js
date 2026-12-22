@@ -5,10 +5,10 @@ AskRB.config = {
   isLocal: ['localhost', '127.0.0.1', ''].includes(location.hostname),
   LOCAL_API: 'http://127.0.0.1:8000/chat',
   LIVE_API: 'https://rajesh-portfolio-ai.onrender.com/chat',
-  title: "Rajesh's AI",
+  title: "NEURON",
   subtitle: 'Online · ask about Rajesh or tech',
-  welcome: "Hi, I'm Rajesh's AI 👋",
-  intro: "Ask me about Rajesh's work, or any question about tech and AI. I search the web when I need fresh answers.",
+  welcome: "Hi, I'm NEURON 👋",
+  intro: "I'm Rajesh's AI assistant. Ask me about his skills, projects and experience, or anything in tech.",
   groupLabels: { me: 'About Rajesh', web: 'Ask me anything' },
   suggestions: [
     { kind: 'me',  icon: '⚡', label: 'His skills',      q: 'What are Rajesh’s skills?' },
@@ -21,8 +21,8 @@ AskRB.config = {
     { kind: 'web', icon: '🧠', label: 'Understand CNN', q: 'What is a Convolutional Neural Network (CNN), how does it work, and what are its real-world applications?' }
   ],
   maxLength: 500,
-  slowAfterMs: 8000,     // show the "server is waking up" note
-  timeoutMs: 70000       // give up after this long
+  slowAfterMs: 6000,     // show the "server is waking up" note
+  timeoutMs: 90000       // give up after this long
 };
 
 AskRB.config.API_URL = AskRB.config.isLocal ? AskRB.config.LOCAL_API : AskRB.config.LIVE_API;

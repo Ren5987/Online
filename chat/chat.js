@@ -1,7 +1,64 @@
-/* ===== "Ask about me" widget: side-drawer design (v5) ===== */
+/* ===== "Ask about me" widget: side-drawer design (v6, cold-start safe) ===== */
 (() => {
   const C = AskRB.config, render = AskRB.render;
-  console.info('[Ask about me] widget v5 loaded');
+  console.info('[Ask about me] widget v6 loaded');
+
+  /* ---------- cold-start helpers (Render free tier sleeps when idle) ---------- */
+  const HEALTH_URL = new URL('/health', C.API_URL).href;
+  const RETRY_DELAY_MS = 4000;      // wait between attempts
+  const MAX_ATTEMPTS = 8;           // total tries, bounded also by C.timeoutMs
+  const WAKE_EVERY_MS = 4 * 60 * 1000;
+  let lastWake = 0;
+
+  // Fire-and-forget ping. no-cors means CORS can never block it, and we ignore the response.
+  function wakeServer() {
+    const now = Date.now();
+    if (now - lastWake < WAKE_EVERY_MS) return;
+    lastWake = now;
+    fetch(HEALTH_URL, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+  }
+  wakeServer();
+
+  // Sleep that stops early if the request is aborted
+  const sleep = (ms, signal) => new Promise((resolve) => {
+    if (signal.aborted) return resolve();
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => { clearTimeout(t); resolve(); }, { once: true });
+  });
+
+  // POST with retries. Retries on network/CORS failures and 502/503/504 (server still booting).
+  // Never retries after the user aborted, or on a real answer (including 4xx like 429).
+  async function postWithRetry(url, payload, signal) {
+    let lastErr;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      if (signal.aborted) break;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal
+        });
+        if (![502, 503, 504].includes(res.status)) return res;
+        const e = new Error('HTTP ' + res.status);
+        e.status = res.status;
+        lastErr = e;
+      } catch (err) {
+        if (err.name === 'AbortError') throw err;   // user reset or overall timeout
+        lastErr = err;                              // "Failed to fetch": server is likely asleep
+      }
+      if (attempt < MAX_ATTEMPTS) {
+        wakeServer();
+        await sleep(RETRY_DELAY_MS, signal);
+      }
+    }
+    if (signal.aborted) {
+      const e = new Error('Aborted');
+      e.name = 'AbortError';
+      throw e;
+    }
+    throw lastErr || new Error('Server unreachable');
+  }
 
   const svg = (d, w = 18, extra = '') =>
     `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2"
@@ -63,7 +120,7 @@
 
       <div class="rb-foot">
         <form id="rb-form" autocomplete="off">
-          <textarea id="rb-input" rows="1" placeholder="Ask about Rajesh or anything in tech..."></textarea>
+          <textarea id="rb-input" rows="1" placeholder="Ask NEURON about Rajesh or anything in tech..."></textarea>
           <button id="rb-send" type="submit" aria-label="Send message" disabled>${I.send}</button>
         </form>
         <p class="rb-hint">Tech answers show their sources.</p>
@@ -142,6 +199,7 @@
     launch.setAttribute('aria-expanded', o);
     document.documentElement.classList.toggle('rb-lock', o && mq.matches);
     fit();
+    if (o) wakeServer();                                        // warm the backend while the visitor reads the welcome screen
     if (o && canHover) setTimeout(() => input.focus(), 280);   // no auto-focus on phones (keyboard would jump up)
     if (o) setTimeout(toBottom, 60);
   }
@@ -183,7 +241,7 @@
   }
 
   function reset() {
-    if (ctrl) ctrl.abort();                     // cancel an answer that is still loading
+    if (ctrl) ctrl.abort();                     // cancel an answer that is still loading (also stops retries)
     list.textContent = '';
     welcome.style.display = '';
     input.value = '';
@@ -221,12 +279,7 @@
     const killTimer = setTimeout(() => mine.abort(), C.timeoutMs);
 
     try {
-      const res = await fetch(C.API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q }),
-        signal: mine.signal
-      });
+      const res = await postWithRetry(C.API_URL, { question: q }, mine.signal);
       if (!res.ok) {
         const e = new Error('HTTP ' + res.status);
         e.status = res.status;
@@ -235,8 +288,11 @@
       const data = await res.json();
       render(body, data.answer);
     } catch (err) {
-      body.classList.add('rb-err');
-      render(body, explain(err));
+      // If the user pressed "New chat", the old bubbles are gone, so don't write an error into them
+      if (!(err.name === 'AbortError' && mine !== ctrl)) {
+        body.classList.add('rb-err');
+        render(body, explain(err));
+      }
     } finally {
       clearTimeout(slowTimer);
       clearTimeout(killTimer);
