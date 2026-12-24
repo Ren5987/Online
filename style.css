@@ -634,3 +634,16 @@ body.light-mode #toast { background: #26324a; color: #f0f3f7 }
   * { animation-duration: .01ms !important; transition-duration: .01ms !important }
   html { scroll-behavior: auto }
 }
+
+/* touch screens: calm the intro picture (no tilt, no pulsing glow) */
+@media (hover: none) {
+  .hero-stickers img {
+    animation: stickerIn .9s cubic-bezier(.3, 1.6, .5, 1) backwards;
+    filter: none;
+  }
+}
+
+@media (hover: none) {
+  .greet-figure { animation: enter 1s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .greet-figure img { animation: none; }
+}

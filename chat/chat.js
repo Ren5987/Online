@@ -185,6 +185,12 @@
   if (vv) { vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync); }
   addEventListener('resize', sync);
   addEventListener('orientationchange', sync);
+
+  
+  // measure again while the keyboard is still sliding up or down
+  const refit = () => [100, 300, 600, 1000].forEach((t) => setTimeout(fit, t));
+  panel.addEventListener('focusin', refit);
+  panel.addEventListener('focusout', refit);
   mq.addEventListener?.('change', () => {
     if (!mq.matches) document.documentElement.classList.remove('rb-lock');
     sync();
