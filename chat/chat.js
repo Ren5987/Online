@@ -88,12 +88,12 @@
   </svg>`;
 
 
-  /* ---------- markup (static text only, so innerHTML is safe here) ---------- */
+  /*  markup (static text only, so innerHTML is safe here)  */
   const root = document.createElement('div');
   root.id = 'rb-root';
   root.innerHTML = `
-        <button id="rb-launch" aria-label="Know about Rajesh here. Open AI assistant" aria-expanded="false" aria-controls="rb-panel">
-      <span class="rb-say">Know about Rajesh here <span class="rb-wave">👋</span></span>
+    <button id="rb-launch" aria-label="Know about Rajesh here. Open AI assistant" aria-expanded="false" aria-controls="rb-panel">
+      <span class="rb-say">Ask NERUON v1.1<span class="rb-wave">👋</span></span>
       <span class="rb-me">${FACE}</span>
     </button>
 
@@ -163,7 +163,7 @@
     grid.appendChild(b);
   });
 
-  /* ---------- keep the sheet inside the visible area on phones (keyboard-safe) ---------- */
+  /*  keep the sheet inside the visible area on phones (keyboard-safe)  */
   const mq = matchMedia('(max-width:600px)');
   const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const vv = window.visualViewport;
@@ -190,7 +190,7 @@
     sync();
   });
 
-  /* ---------- helpers ---------- */
+  /*  helpers  */
   const toBottom = () => { scroll.scrollTop = scroll.scrollHeight; };
 
   function setOpen(o) {
@@ -250,7 +250,44 @@
     if (canHover) input.focus();
   }
 
-  /* ---------- call the backend ---------- */
+    /*  contact form  */
+  function addContactForm(body) {
+    const f = document.createElement('form');
+    f.className = 'rb-contact';
+    f.innerHTML = `
+      <input name="name" placeholder="Your name" maxlength="80" required>
+      <input name="email" type="email" placeholder="Your email" maxlength="120" required>
+      <textarea name="message" rows="3" placeholder="Your message" maxlength="1000" required></textarea>
+      <button type="submit">Send</button>
+      <div role="status"></div>`;
+    const btn = f.querySelector('button');
+    const status = f.querySelector('[role="status"]');
+
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(f));
+      btn.disabled = true;
+      status.textContent = 'Sending...';
+      try {
+        const res = await fetch(new URL('/contact', C.API_URL).href, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+          signal: AbortSignal.timeout(60000)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        f.textContent = 'Sent! Rajesh will get back to you.';
+      } catch (err) {
+        console.error('[Ask about me] contact failed:', err);
+        status.textContent = 'Could not send. Please check your email address and try again.';
+        btn.disabled = false;
+      }
+    });
+
+    body.appendChild(f);
+  }
+
+  /*  call the backend  */
   async function ask(question) {
     const q = String(question).trim();
     if (!q || busy) return;
@@ -287,6 +324,7 @@
       }
       const data = await res.json();
       render(body, data.answer);
+      if (data.action === 'contact_form') addContactForm(body);
     } catch (err) {
       // If the user pressed "New chat", the old bubbles are gone, so don't write an error into them
       if (!(err.name === 'AbortError' && mine !== ctrl)) {
