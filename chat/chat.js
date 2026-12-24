@@ -93,7 +93,7 @@
   root.id = 'rb-root';
   root.innerHTML = `
     <button id="rb-launch" aria-label="Know about Rajesh here. Open AI assistant" aria-expanded="false" aria-controls="rb-panel">
-      <span class="rb-say">Ask NERUON v1.1<span class="rb-wave">👋</span></span>
+      <span class="rb-say">Ask NEURON v1.1<span class="rb-wave">👋</span></span>
       <span class="rb-me">${FACE}</span>
     </button>
 
