@@ -257,46 +257,98 @@
   }
 
     /*  contact form  */
-  function addContactForm(body) {
-    const f = document.createElement('form');
-    f.className = 'rb-contact';
-    f.innerHTML = `
-      <input name="name" placeholder="Your name" maxlength="80" required>
-      <input name="email" type="email" placeholder="Your email" maxlength="120" required>
-      <textarea name="message" rows="3" placeholder="Your message" maxlength="1000" required></textarea>
-      <button type="submit">Send</button>
-      <div role="status"></div>`;
-    const btn = f.querySelector('button');
-    const status = f.querySelector('[role="status"]');
+  // function addContactForm(body) {
+  //   const f = document.createElement('form');
+  //   f.className = 'rb-contact';
+  //   f.innerHTML = `
+  //     <input name="name" placeholder="Your name" maxlength="80" required>
+  //     <input name="email" type="email" placeholder="Your email" maxlength="120" required>
+  //     <textarea name="message" rows="3" placeholder="Your message" maxlength="1000" required></textarea>
+  //     <button type="submit">Send</button>
+  //     <div role="status"></div>`;
+  //   const btn = f.querySelector('button');
+  //   const status = f.querySelector('[role="status"]');
 
-    f.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(f));
-      btn.disabled = true;
-      status.textContent = 'Sending...';
-      try {
-        const res = await fetch(new URL('/contact', C.API_URL).href, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-          signal: AbortSignal.timeout(60000)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        f.textContent = 'Sent! Rajesh will get back to you.';
-      } catch (err) {
-        console.error('[Ask about me] contact failed:', err);
-        status.textContent = 'Could not send. Please check your email address and try again.';
-        btn.disabled = false;
-      }
-    });
+  //   f.addEventListener('submit', async (e) => {
+  //     e.preventDefault();
+  //     const data = Object.fromEntries(new FormData(f));
+  //     btn.disabled = true;
+  //     status.textContent = 'Sending...';
+  //     try {
+  //       const res = await fetch(new URL('/contact', C.API_URL).href, {
+  //         method: 'POST',
+  //         headers: { 'Content-Type': 'application/json' },
+  //         body: JSON.stringify(data),
+  //         signal: AbortSignal.timeout(60000)
+  //       });
+  //       if (!res.ok) throw new Error('HTTP ' + res.status);
+  //       f.textContent = 'Sent! Rajesh will get back to you.';
+  //     } catch (err) {
+  //       console.error('[Ask about me] contact failed:', err);
+  //       status.textContent = 'Could not send. Please check your email address and try again.';
+  //       btn.disabled = false;
+  //     }
+  //   });
 
-    body.appendChild(f);
+  //   body.appendChild(f);
+  // }
+
+
+
+    /* ---------- contact by chat ---------- */
+  let draft = null;
+
+  function say(text, body) {
+    body.style.whiteSpace = 'pre-wrap';
+    body.textContent = text;
+    toBottom();
+  }
+
+  function endContact() {
+    draft = null;
+    input.maxLength = C.maxLength;
+  }
+
+  async function contactStep(text, body) {
+    const d = draft;
+    busy = true;
+    send.disabled = true;
+    try {
+      const res = await fetch(new URL('/contact-chat', C.API_URL).href, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, draft: d }),
+        signal: AbortSignal.timeout(60000)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (draft !== d) return;        // visitor started a new chat
+      say(data.answer, body);
+      if (data.sent) endContact(); else draft = data.draft;
+    } catch (err) {
+      console.error('[Ask about me] contact failed:', err);
+      say("I couldn't send that. Please try again, or type cancel.", body);
+    } finally {
+      busy = false;
+      send.disabled = !input.value.trim();
+    }
   }
 
   /*  call the backend  */
   async function ask(question) {
     const q = String(question).trim();
     if (!q || busy) return;
+    // -------------------added------------------------
+    if (draft) {
+      addUser(q);
+      input.value = '';
+      autoGrow();
+      if (q.toLowerCase() === 'cancel') {
+        endContact();
+        return say('Okay, nothing was sent.', addBot());
+      }
+      return contactStep(q, addBot());
+    } // ------------------added------------------------
     busy = true;
     send.disabled = true;
     welcome.style.display = 'none';
@@ -330,7 +382,13 @@
       }
       const data = await res.json();
       render(body, data.answer);
-      if (data.action === 'contact_form') addContactForm(body);
+      // ----------------added--------------------------------
+      if (data.action === 'contact_form') {
+        draft = { name: '', email: '', message: '' };
+        input.maxLength = 1000;
+        await contactStep(q, body);
+      }
+      // -----------------added--------------------------------
     } catch (err) {
       // If the user pressed "New chat", the old bubbles are gone, so don't write an error into them
       if (!(err.name === 'AbortError' && mine !== ctrl)) {
